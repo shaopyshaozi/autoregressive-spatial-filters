@@ -1,6 +1,6 @@
 audio_params: 
-  n_channel: 3
-  n_speaker: 3
+  n_channel: 4
+  n_speaker: 2
   sample_rate: 16000
   stft_length: 512
   stft_shift: 256
@@ -21,7 +21,7 @@ data_params:
       spk_az_dist: 15
     array:
       type: 'circular'
-      radius: 0.05
+      radius: 0.032
       height: [1.5, 0.02]
       rel_pos: [0.4, 0.6]
       wall_dist: 1.0
