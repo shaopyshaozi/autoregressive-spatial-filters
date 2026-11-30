@@ -79,6 +79,27 @@ def plot_acoustics(exp, example, cmap='Greys', figsize=None):
     axs[0].scatter(
         example['mic_pos'][0, :, 0], example['mic_pos'][0, :, 1], color='k', marker='.', s=5
     )
+    # Show the board-local DoA axes in room coordinates. Arrow length is only
+    # for visibility and does not represent the microphone array radius.
+    array_xy = example['array_pos'][0, :2].detach().cpu().numpy()
+    mic_rot = np.deg2rad(float(example['mic_rot'][0]))
+    axis_length = 0.15 * float(room_sz[:2].min())
+    for local_angle, label, color, linestyle in (
+        (0.0, 'DoA 0°', 'black', '-'),
+        (np.pi / 2, 'DoA 90°', 'dimgray', '--'),
+    ):
+        world_angle = mic_rot + local_angle
+        direction = np.array([np.cos(world_angle), np.sin(world_angle)])
+        endpoint = array_xy + axis_length * direction
+        axs[0].annotate(
+            '', xy=endpoint, xytext=array_xy,
+            arrowprops=dict(arrowstyle='->', color=color, linestyle=linestyle, linewidth=1.4),
+            zorder=5,
+        )
+        axs[0].annotate(
+            label, xy=endpoint, xytext=(3, 3), textcoords='offset points',
+            color=color, fontsize=8, zorder=5,
+        )
     for spk_idx in range(n_speaker):
         # start
         axs[0].plot(

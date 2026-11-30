@@ -4,6 +4,21 @@ from gpuRIR import gpuRIR_bind_simulator
 from sfm.data import utils
 
 
+def respeaker_4mic_positions_3d(
+    center_xyz: np.ndarray,
+    radius: float = 0.032,
+) -> np.ndarray:
+    """Return MIC1--MIC4 at 45, 135, 225 and 315 board-local degrees.
+
+    The output shape is (4, 3), as expected by gpuRIR.
+    """
+    angles = np.deg2rad([45, 135, 225, 315])
+    offsets = radius * np.stack(
+        (np.cos(angles), np.sin(angles), np.zeros(4)), axis=-1
+    )
+    return np.asarray(center_xyz, dtype=np.float64)[None, :] + offsets
+
+
 class MovingLibriMix(LibriMix):
     '''
     Social force motion model based on Helbing et al. 10.1103/PhysRevE.51.4282
@@ -88,7 +103,14 @@ class MovingLibriMix(LibriMix):
                 a_min=0.2, a_max=room_sz[-1] - 0.2
             )  # at least 20cm from floor / ceiling
         )  # (3)
-        if self.acoustic_params['array']['type'] == 'circular':
+        array_type = self.acoustic_params['array']['type']
+        if array_type == 'respeaker_4mic':
+            if self.n_channel != 4:
+                raise ValueError('respeaker_4mic requires n_channel=4')
+            mic_pos = respeaker_4mic_positions_3d(
+                np.zeros(3), self.acoustic_params['array']['radius']
+            )
+        elif array_type == 'circular':
             mic_pos = self.acoustic_params['array']['radius'] * np.stack(
                 (
                     np.cos(np.linspace(0, 2 * np.pi, num=self.n_channel, endpoint=False)), 
@@ -97,17 +119,16 @@ class MovingLibriMix(LibriMix):
                 ), axis=-1
             )  # (CHANNEL, 3)
         else:
-            raise NotImplementedError
+            raise NotImplementedError(array_type)
         mic_rot = rng.uniform(-np.pi, np.pi)
-        example['mic_pos'] = array_pos + np.sum(
-            np.array(
-                (
-                    (np.cos(mic_rot), -np.sin(mic_rot), 0), 
-                    (np.sin(mic_rot), np.cos(mic_rot), 0), 
-                    (0, 0, 1)
-                )
-            ) * mic_pos[:, None, :], axis=-1
-        )  # (CHANNEL, 3)
+        rotation = np.array(
+            (
+                (np.cos(mic_rot), -np.sin(mic_rot), 0),
+                (np.sin(mic_rot), np.cos(mic_rot), 0),
+                (0, 0, 1)
+            )
+        )
+        example['mic_pos'] = array_pos + mic_pos @ rotation.T  # (CHANNEL, 3)
         example['mic_rot'] = mic_rot / np.pi * 180
         example['array_pos'] = array_pos  # (3) 
 
@@ -309,5 +330,5 @@ class MovingLibriMix(LibriMix):
         doa = utils.cart2sph(
             example['spk_traj'] - example['array_pos']
         )[..., 1:]  # (SPEAKER, FRAMES, 2) (elevation, azimuth)
-        doa[..., -1] = np.angle(np.exp(1j * (doa[..., -1] - mic_rot)))  # correct for array rotation
+        doa[..., -1] = np.mod(doa[..., -1] - mic_rot, 2 * np.pi)  # board-local azimuth in [0, 2pi)
         example['target_angle'] = doa / np.pi * 180  # (SPEAKER, FRAMES, 2)

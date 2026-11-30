@@ -1,0 +1,138 @@
+<div id="respeaker-doa-geometry">
+  <h2>ReSpeaker geometry and DoA axis</h2>
+  <div class="rg-control">
+    <label class="form-label" for="rg-rotation">Board rotation <output id="rg-rotation-value">30°</output></label>
+    <input class="form-range" id="rg-rotation" type="range" min="-180" max="180" step="1" value="30" aria-label="Board rotation in the room, degrees">
+    <label class="form-label" for="rg-speaker-angle">Speaker room azimuth <output id="rg-speaker-value">120°</output></label>
+    <input class="form-range" id="rg-speaker-angle" type="range" min="0" max="359" step="1" value="120" aria-label="Speaker azimuth in the room, degrees">
+  </div>
+  <svg class="rg-plot" viewBox="0 0 500 390" role="img" aria-labelledby="rg-title rg-desc">
+    <title id="rg-title">Four microphones and direction of arrival axes</title>
+    <desc id="rg-desc">Microphones one through four lie at 45, 135, 225, and 315 degrees in board coordinates. Change either the board rotation or speaker room azimuth to see the board-local direction of arrival in the zero to 360 degree range.</desc>
+    <defs>
+      <marker id="rg-world-tip" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M 0 0 L 9 4.5 L 0 9 Z" class="rg-world-fill"/></marker>
+      <marker id="rg-board-tip" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M 0 0 L 9 4.5 L 0 9 Z" class="rg-board-fill"/></marker>
+      <marker id="rg-speaker-tip" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M 0 0 L 9 4.5 L 0 9 Z" class="rg-speaker-fill"/></marker>
+    </defs>
+    <line x1="250" y1="190" x2="441" y2="190" class="rg-world" marker-end="url(#rg-world-tip)"/>
+    <line x1="250" y1="190" x2="250" y2="27" class="rg-world" marker-end="url(#rg-world-tip)"/>
+    <text x="439" y="211" text-anchor="end" class="rg-secondary">room +x (0°)</text>
+    <text x="259" y="28" class="rg-secondary">room +y (90°)</text>
+    <circle cx="250" cy="190" r="104" class="rg-ring"/>
+    <line id="rg-speaker" x1="250" y1="190" x2="175" y2="60" class="rg-speaker" marker-end="url(#rg-speaker-tip)"/>
+    <text id="rg-speaker-label" x="137" y="48" class="rg-speaker-label">speaker · room 120°</text>
+    <line id="rg-board-zero" x1="250" y1="190" x2="380" y2="115" class="rg-board" marker-end="url(#rg-board-tip)"/>
+    <line id="rg-board-ninety" x1="250" y1="190" x2="205" y2="112" class="rg-board-ninety"/>
+    <path id="rg-doa-arc" class="rg-doa-arc" fill="none"/>
+    <text id="rg-zero-label" x="383" y="108" class="rg-board-label">DoA 0°</text>
+    <text id="rg-ninety-label" x="196" y="101" class="rg-board-label">90°</text>
+    <circle id="rg-mic-1" r="8" class="rg-mic"/><text id="rg-mic-label-1" class="rg-mic-label" text-anchor="middle">MIC1 · 45°</text>
+    <circle id="rg-mic-2" r="8" class="rg-mic"/><text id="rg-mic-label-2" class="rg-mic-label" text-anchor="middle">MIC2 · 135°</text>
+    <circle id="rg-mic-3" r="8" class="rg-mic"/><text id="rg-mic-label-3" class="rg-mic-label" text-anchor="middle">MIC3 · 225°</text>
+    <circle id="rg-mic-4" r="8" class="rg-mic"/><text id="rg-mic-label-4" class="rg-mic-label" text-anchor="middle">MIC4 · 315°</text>
+    <circle cx="250" cy="190" r="4" class="rg-center"/>
+    <text x="250" y="374" text-anchor="middle" class="rg-secondary">MIC angles are measured from the board’s DoA 0° axis · radius 0.032 m</text>
+  </svg>
+  <div id="rg-result" aria-live="polite">Board rotation: 30° · Speaker room angle: 120° · Board-local DoA (0–360°): 90°</div>
+</div>
+<style>
+  #respeaker-doa-geometry { display: grid; gap: calc(var(--font-size-base) * 0.65); color: var(--foreground); }
+  #respeaker-doa-geometry h2 { margin: 0; font-weight: 500; }
+  #respeaker-doa-geometry .rg-control { display: grid; gap: calc(var(--font-size-base) * 0.25); }
+  #respeaker-doa-geometry .rg-control label { display: flex; justify-content: space-between; gap: 1em; }
+  #respeaker-doa-geometry .rg-plot { display: block; width: 100%; max-width: 500px; height: auto; justify-self: center; overflow: visible; font-family: inherit; }
+  #respeaker-doa-geometry .rg-world { stroke: var(--muted-foreground); stroke-width: 1.5; }
+  #respeaker-doa-geometry .rg-world-fill { fill: var(--muted-foreground); }
+  #respeaker-doa-geometry .rg-ring { fill: none; stroke: var(--border); stroke-width: 1.5; }
+  #respeaker-doa-geometry .rg-board { stroke: var(--viz-series-2); stroke-width: 3; }
+  #respeaker-doa-geometry .rg-board-ninety { stroke: var(--viz-series-2); stroke-width: 1.5; stroke-dasharray: 5 5; }
+  #respeaker-doa-geometry .rg-board-fill { fill: var(--viz-series-2); }
+  #respeaker-doa-geometry .rg-doa-arc { stroke: var(--viz-series-2); stroke-width: 2; }
+  #respeaker-doa-geometry .rg-speaker { stroke: var(--viz-series-3); stroke-width: 2.5; }
+  #respeaker-doa-geometry .rg-speaker-fill { fill: var(--viz-series-3); }
+  #respeaker-doa-geometry .rg-mic { fill: var(--viz-series-1); }
+  #respeaker-doa-geometry .rg-center { fill: var(--foreground); }
+  #respeaker-doa-geometry text { fill: var(--foreground); font-size: 17px; }
+  #respeaker-doa-geometry .rg-secondary { fill: var(--muted-foreground); font-size: 16px; }
+  #respeaker-doa-geometry .rg-mic-label { font-size: 16px; }
+  #respeaker-doa-geometry .rg-board-label { fill: var(--viz-series-2); }
+  #respeaker-doa-geometry .rg-speaker-label { fill: var(--viz-series-3); }
+  #respeaker-doa-geometry #rg-result { text-align: center; font-variant-numeric: tabular-nums; }
+</style>
+<script>
+(() => {
+  const root = document.getElementById('respeaker-doa-geometry');
+  const slider = root.querySelector('#rg-rotation');
+  const speakerSlider = root.querySelector('#rg-speaker-angle');
+  const output = root.querySelector('#rg-rotation-value');
+  const speakerOutput = root.querySelector('#rg-speaker-value');
+  const result = root.querySelector('#rg-result');
+  const zero = root.querySelector('#rg-board-zero');
+  const ninety = root.querySelector('#rg-board-ninety');
+  const speaker = root.querySelector('#rg-speaker');
+  const speakerLabel = root.querySelector('#rg-speaker-label');
+  const zeroLabel = root.querySelector('#rg-zero-label');
+  const ninetyLabel = root.querySelector('#rg-ninety-label');
+  const arc = root.querySelector('#rg-doa-arc');
+  const cx = 250, cy = 190;
+  const point = (angle, radius) => {
+    const radians = angle * Math.PI / 180;
+    return [cx + radius * Math.cos(radians), cy - radius * Math.sin(radians)];
+  };
+  const wrap360 = angle => ((angle % 360) + 360) % 360;
+  const setEnd = (line, angle, radius) => {
+    const [x, y] = point(angle, radius);
+    line.setAttribute('x2', x);
+    line.setAttribute('y2', y);
+  };
+  const saved = window.openai && window.openai.widgetState && window.openai.widgetState.modelContent;
+  if (saved && Number.isFinite(saved.rotation)) slider.value = saved.rotation;
+  if (saved && Number.isFinite(saved.speakerAngle)) speakerSlider.value = saved.speakerAngle;
+  function update() {
+    const rotation = Number(slider.value);
+    const speakerAngle = Number(speakerSlider.value);
+    const doa = wrap360(speakerAngle - rotation);
+    output.textContent = `${rotation}°`;
+    speakerOutput.textContent = `${speakerAngle}°`;
+    result.textContent = `Board rotation: ${rotation}° · Speaker room angle: ${speakerAngle}° · Board-local DoA (0–360°): ${doa}°`;
+    setEnd(speaker, speakerAngle, 158);
+    const [sx, sy] = point(speakerAngle, 179);
+    speakerLabel.setAttribute('x', sx);
+    speakerLabel.setAttribute('y', Math.max(25, Math.min(356, sy)));
+    speakerLabel.setAttribute('text-anchor', sx < cx ? 'start' : 'end');
+    speakerLabel.textContent = `speaker · room ${speakerAngle}°`;
+    setEnd(zero, rotation, 151);
+    setEnd(ninety, rotation + 90, 82);
+    const [zx, zy] = point(rotation, 172);
+    zeroLabel.setAttribute('x', zx);
+    zeroLabel.setAttribute('y', zy);
+    zeroLabel.setAttribute('text-anchor', zx < cx ? 'end' : 'start');
+    const [nx, ny] = point(rotation + 90, 104);
+    ninetyLabel.setAttribute('x', nx);
+    ninetyLabel.setAttribute('y', ny);
+    ninetyLabel.setAttribute('text-anchor', nx < cx ? 'end' : 'start');
+    const [ax, ay] = point(rotation, 63);
+    const [bx, by] = point(speakerAngle, 63);
+    arc.setAttribute('d', doa === 0 ? '' : `M ${ax} ${ay} A 63 63 0 ${doa > 180 ? 1 : 0} 0 ${bx} ${by}`);
+    [45, 135, 225, 315].forEach((angle, index) => {
+      const [x, y] = point(rotation + angle, 104);
+      const [lx, ly] = point(rotation + angle, 132);
+      const dot = root.querySelector(`#rg-mic-${index + 1}`);
+      const label = root.querySelector(`#rg-mic-label-${index + 1}`);
+      dot.setAttribute('cx', x);
+      dot.setAttribute('cy', y);
+      label.setAttribute('x', lx);
+      label.setAttribute('y', ly + 5);
+    });
+  }
+  function onInput() {
+    update();
+    if (window.openai && typeof window.openai.setWidgetState === 'function') {
+      window.openai.setWidgetState({ modelContent: { rotation: Number(slider.value), speakerAngle: Number(speakerSlider.value) }, privateContent: null }).catch(() => {});
+    }
+  }
+  slider.addEventListener('input', onInput);
+  speakerSlider.addEventListener('input', onInput);
+  update();
+})();
+</script>

@@ -33,10 +33,10 @@ class BaseLibriMix(Dataset):
         # load path structure
         self.librispeech_path = os.environ['LIBRISPEECH']
         self.librimix_meta_path = os.environ['LIBRIMIX_META']
+        cache_name = self.__class__.__name__[:-3] + str(audio_params['n_speaker']) + self.__class__.__name__[-3:]
+        cache_subdir = data_params['corpus_params'].get('cache_subdir', cache_name)
         self.dataset_path = None if data_params['corpus_params']['cache_path'] is None else os.path.join(
-            data_params['corpus_params']['cache_path'], 
-            self.__class__.__name__[:-3] +  str(audio_params['n_speaker']) + self.__class__.__name__[-3:],
-            dataset_name
+            data_params['corpus_params']['cache_path'], cache_subdir, dataset_name
         )
 
         # initialize attributes

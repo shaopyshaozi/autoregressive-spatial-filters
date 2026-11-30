@@ -20,7 +20,7 @@ data_params:
       wall_dist: 0.5
       spk_az_dist: 15
     array:
-      type: 'circular'
+      type: 'respeaker_4mic'
       radius: 0.032
       height: [1.5, 0.02]
       rel_pos: [0.4, 0.6]
@@ -43,7 +43,7 @@ data_params:
 
 exp_params:
   ref_channel: 0
-  cond_arange_params: [[-90, 90, 2], [-180, 180, 2]]
+  cond_arange_params: [[-90, 90, 2], [0, 360, 2]]
   enhancement_type: 'miso'
   optim_params:
     lr: 0.001
