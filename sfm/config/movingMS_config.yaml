@@ -10,6 +10,7 @@ data_params:
     cache_path: null
     audio_time: null  # Use the longer source utterance for each mixture.
     version: 100
+    stagger_fraction_range: [0.10, 0.30]  # Used by the staggered dataset
   acoustic_params:
     room: 
       size: [[4.0, 4.0, 2.2], [8.0, 8.0, 3.5]]
@@ -44,6 +45,13 @@ data_params:
   noise_params:
     n_points: 64
     snr_range: [20, 30]
+    demand:
+      root: /mnt/d/邵鹏远/UCL/博1/code/DSENet/data/DEMAND
+      snr_db_range: [20, 30]  # Whole-scene SNR at the reference microphone
+      min_speaker_distance_m: 0.5
+      min_array_distance_m: 0.5  # Horizontal distance to the robot centre
+      wall_distance_m: 0.5
+      height_m: 1.5
 
 exp_params:
   ref_channel: 0

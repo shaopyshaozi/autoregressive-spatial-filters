@@ -268,7 +268,7 @@ class BaseExp(pl.LightningModule):
                 )
 
              # add diffuse noise
-            if self.noise_params is None:
+            if self.noise_params is None or 'noise_td' in batch:
                 batch['noisy_stft'] = batch['mix_stft']  # (BATCH, CHANNEL, FREQ, FRAMES)
             else:
                 batch['noise_stft'] = self.get_spherical_isotropic_noise(

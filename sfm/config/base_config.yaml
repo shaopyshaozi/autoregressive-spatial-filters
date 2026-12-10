@@ -10,6 +10,7 @@ data_params:
     cache_path: null
     audio_time: 5.0
     version: 100
+    stagger_fraction_range: [0.10, 0.30]  # Fraction of the first speaker's duration
   acoustic_params:
     room: 
       size: [[4.0, 4.0, 2.2], [8.0, 8.0, 3.5]]
@@ -40,6 +41,13 @@ data_params:
   noise_params:
     n_points: 64
     snr_range: [20, 30]
+    demand:
+      root: /mnt/d/邵鹏远/UCL/博1/code/DSENet/data/DEMAND
+      snr_db_range: [20, 30]  # Reverberant speech / noise at ref_channel
+      min_speaker_distance_m: 0.5  # Horizontal distance to every speaker trajectory
+      min_array_distance_m: 0.5
+      wall_distance_m: 0.5
+      height_m: 1.5
 
 exp_params:
   ref_channel: 0
